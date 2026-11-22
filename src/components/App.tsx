@@ -13,9 +13,11 @@ import {TabManagerPlugin} from "./TabManagerPlugin.tsx";
 import {Footer} from "./Footer.tsx";
 import {Topbar} from "./Topbar.tsx";
 import createTransportWrapper from "../fetcher.ts";
-import {createTransport} from "@graphiql/toolkit";
+import {createTransport, Fetcher} from "@graphiql/toolkit";
 import ReactDOM from "react-dom";
 import TopbarPortal from "./TopbarPortal.tsx";
+import {STORE_SELECTED} from "../store.ts";
+import {Transport} from "@graphiql/toolkit/src/create-transport/types.ts";
 
 const tabManagerPlugin: GraphiQLPlugin = {
     title: 'Tab Manager',
@@ -26,15 +28,13 @@ const tabManagerPlugin: GraphiQLPlugin = {
 const collections = collectionsPlugin()
 
 function App() {
-    const localFetcher = createTransportWrapper();
+    const fetcher = createTransportWrapper();
 
     console.debug("Building App.tsx");
     return (
         <div className="wrapper">
-            <Topbar/>
-            <TopbarPortal />
             <GraphiQL
-                transport={localFetcher}
+                transport={fetcher}
                 plugins={[QUERY_BUILDER_PLUGIN, collections, HISTORY_PLUGIN, tabManagerPlugin]}
             >
                 {/* GraphiQL 6 Toolbar Slot via children configuration */}
@@ -62,6 +62,7 @@ function App() {
                     <Footer/>
                 </GraphiQL.Footer>
             </GraphiQL>
+            <TopbarPortal />
         </div>
     );
 }

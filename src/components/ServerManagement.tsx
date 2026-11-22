@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {AUTH_TYPES, OAuthFlowType, Server} from '../server.ts'; // Adjust path
+import {AUTH_TYPES, buildOAuth, buildServer, OAuthFlowType, Server} from '../server.ts'; // Adjust path
 import {STORE_SELECTED, STORE_SERVERS} from "../store.ts";
 import './ServerManagement.scss';
-import {buildOAuth, buildServer, buildTokenUrl} from "../auth-token-manager.ts";
+import {buildTokenUrl} from "../auth-token-manager.ts";
 
 interface HeaderRow {
     id: string;
@@ -211,7 +211,7 @@ export default function ServerManagement({setVisible, isVisible}: ServerManageme
             </div>
 
             <div className="d-flex flex-grow-1 border-top overflow-hidden">
-                <div className="bg-dark-subtle d-flex flex-column p-3 border-end overflow-hidden"
+                <div className="d-flex flex-column p-3 border-end overflow-hidden"
                      style={{minWidth: '20rem'}}>
                     <div className="d-flex justify-content-between align-items-center mb-3">
                         <h6 className="text-uppercase m-0 tracking-wider text-muted">Servers</h6>
@@ -272,7 +272,7 @@ export default function ServerManagement({setVisible, isVisible}: ServerManageme
                             </div>
 
                             {/* Custom HTTP Headers Section */}
-                            <div className="bg-dark-subtle p-3 rounded">
+                            <div className="s-bg-accent p-3 rounded">
                                 <div className="d-flex justify-content-between align-items-center mb-3">
                                     <h6 className="m-0 text-white font-medium">HTTP header modifications</h6>
                                     <button type="button" onClick={addHeader} className="btn btn-sm btn-secondary">

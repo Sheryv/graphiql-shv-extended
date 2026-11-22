@@ -1,5 +1,9 @@
 @import "../index.scss";
 
+.s-bg-accent {
+  background-color: oklch(var(--accent-purple) / .08);
+}
+
 
 //.sm-sidebar {
 //  background-color: var(--bs-dark-bg-subtle);

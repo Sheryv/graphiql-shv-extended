@@ -1,4 +1,5 @@
 import {Item} from "./types.ts";
+import {Transport} from "@graphiql/toolkit/src/create-transport/types.ts";
 
 export type OAuthFlowType = 'direct' | 'standard' | 'servicea';
 
@@ -26,5 +27,28 @@ export interface Server extends Item {
     url: string,
     headers?: Record<string, string>[],
     oauth?: OAuth,
-    id: string
+    id: string,
+
+    transport?: Transport,
+}
+
+export function buildServer(defaults: Omit<Server, 'id'>): Server {
+    const d: Server = {
+        name: defaults.name,
+        url: defaults.url,
+        headers: [],
+        id: Math.random().toString(36).substring(2, 8),
+    }
+
+    return Object.assign(d, defaults);
+}
+
+export function buildOAuth(defaults: OAuth): OAuth {
+    const d: OAuth = {
+        clientId: defaults.clientId,
+        realm: defaults.realm,
+        flowType: 'direct',
+    }
+
+    return Object.assign(d, defaults);
 }

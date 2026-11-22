@@ -30,7 +30,7 @@ export function Topbar() {
                 <div>Endpoint:&nbsp;</div>
                 <select onChange={e => optionchanged(e)} value={serverIndex}>
                     {list.map((s, i) => (
-                        <option key={i} value={i}>{s.name} - {s.url}</option>
+                        <option key={i} value={i}>{s.name}</option>
                     ))}
                 </select>
                 <button type="button" aria-label="Configure servers"

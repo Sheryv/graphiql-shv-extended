@@ -1,8 +1,7 @@
-import {Server} from "./server.ts";
+import {buildServer, Server} from "./server.ts";
 import {useSyncExternalStore} from "react";
 import {Indexable, Item, Settings, SETTINGS_DEFAULT, State} from "./types.ts";
 import mergeDeep, {isObject} from "./tools.ts";
-import {buildServer} from "./auth-token-manager.ts";
 
 export class Store<T> {
 

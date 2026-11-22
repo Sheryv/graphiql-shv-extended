@@ -1,6 +1,6 @@
 import {Server} from "./server.ts";
 import {createTransport} from "@graphiql/toolkit";
-import {findCurrentServer, STORE_STATUS} from "./store.ts";
+import {findCurrentServer, STORE_SELECTED, STORE_STATUS} from "./store.ts";
 import {Transport, TransportRequest, TransportResponse} from "@graphiql/toolkit/src/create-transport/types.ts";
 import {getValidToken} from "./auth-token-manager.ts";
 
@@ -59,16 +59,49 @@ async function addAuth(server: Server, req: TransportRequest, requestStart: Date
     return req
 }
 
+function extractServerData(): { url: string, headers: Record<string, string> } {
+    const s = findCurrentServer()
+    const headers: Record<string, string> = {}
+
+    for (let header of s.headers || []) {
+        headers[header.name] = header.value;
+    }
+    return {url: s.url, headers: headers}
+}
+
 export default function createTransportWrapper(): Transport {
-    console.log('Fetcher created');
-    const transport = createTransport({
-        url: findCurrentServer().url,
+    // const initServer = findCurrentServer();
+    // const initHeaders: Record<string, string> = {};
+    // for (let header of initServer.headers || []) {
+    //     initHeaders[header.name] = header.value;
+    // }
 
+    let {url, headers} = extractServerData()
+    let server: Server = findCurrentServer();
+
+    STORE_SELECTED.subscribe(s => {
+        server = findCurrentServer()
+        let e = extractServerData()
+        url = e.url
+        headers = e.headers
+    })
+
+    let transport = createTransport({
+        get url(): string {
+            return url
+        },
+        get headers(): Record<string, string> {
+            return headers
+        }
     });
+    // initServer.transport = transport;
 
+    console.log('Fetcher created', transport);
 
     return {
-        url: transport.url,
+        get url(): string {
+            return url
+        },
         method: transport.method,
         supportedMethods: transport.supportedMethods,
         methodOverride: transport.methodOverride,
@@ -77,14 +110,22 @@ export default function createTransportWrapper(): Transport {
         send(request: TransportRequest) {
 
             let now = new Date();
-            const server: Server = findCurrentServer();
+
+            // const headers: Record<string, string> = {};
+            //
+            // for (let header of server.headers || []) {
+            //     headers[header.name] = header.value;
+            // }
+
+            // if (!server.transport) {
+            //     server.transport =  createTransport({
+            //         url: server.url,
+            //         headers: headers
+            //     })
+            // }
 
             const req = {...request};
-            req.headers = {...req.headers};
 
-            for (let header of server.headers || []) {
-                req.headers[header.name] = header.value;
-            }
             try {
                 const resolver = transport.send(request)
 

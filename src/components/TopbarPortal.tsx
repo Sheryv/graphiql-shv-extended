@@ -9,29 +9,50 @@ export default function TopbarPortal() {
 
     console.log("create TopbarPortal");
 
-    const [mountNode, setMountNode] = useState<Element | null>(null);
+    const [mountNode, setMountNode] = useState<Element | null>(() => findContainer());
     const [dialog, setDialog] = useState(false);
 
-    const serverIndex = STORE_SELECTED.asState()
-    const list = STORE_SERVERS.asState()
-    const status = STORE_STATUS.asState()
+    const serverIndex = STORE_SELECTED.asState();
+    const list = STORE_SERVERS.asState();
+    const status = STORE_STATUS.asState();
 
-
-    function format(s: Server){
-        return s.name.padEnd(20, '\u00A0') + ' - ' + s.url
+    function format(s: Server) {
+        return s.name.padEnd(20, "\u00A0") + " - " + s.url;
     }
 
-    const optionchanged = (e: any) => {
+    const optionchanged = (e: React.ChangeEvent<HTMLSelectElement>) => {
         STORE_SELECTED.set(e.target.selectedIndex);
     };
 
-    useEffect(() => {
-        // 1. Locate the container element in GraphiQL (e.g., header or toolbar)
-        const container = document.querySelector('.graphiql-top-bar');
+    function findContainer(): Element | null {
+        return document.querySelector(".graphiql-top-bar");
+    }
 
-        if (container) {
-            setMountNode(container);
+    useEffect(() => {
+        if (mountNode) {
+            return;
         }
+
+        const existing = findContainer();
+        if (existing) {
+            setMountNode(existing);
+            return;
+        }
+
+        const observer = new MutationObserver(() => {
+            const container = findContainer();
+            if (container) {
+                setMountNode(container);
+                observer.disconnect();
+            }
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+        });
+
+        return () => observer.disconnect();
     }, []);
 
     if (!mountNode) return null;
@@ -39,13 +60,13 @@ export default function TopbarPortal() {
     // 4. Portal your React content directly into the inserted wrapper node
     return ReactDOM.createPortal(
         <div className={'s-topbar-inline'}>
-            <select name={'environment'} style={{whiteSpace: 'pre'}} onChange={e => optionchanged(e)} value={serverIndex}>
+            <select name={'environment'} style={{whiteSpace: 'pre'}} onChange={e => optionchanged(e)}
+                    value={serverIndex}>
                 {list.map((s, i) => (
-                    <option key={i} value={i}>{format(s)}</option>
+                    <option key={i} value={i}>{s.name}</option>
                 ))}
             </select>
-            <button type="button" aria-label="Configure servers"
-                    title="Configure servers"
+            <button type="button" aria-label="Configure servers" title="Configure servers"
                     className="s-icon-btn" onClick={e => setDialog(true)}>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor">
                     <path

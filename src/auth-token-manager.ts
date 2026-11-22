@@ -7,28 +7,6 @@ interface TokenStorage {
 }
 
 
-export function buildServer(defaults: Omit<Server, 'id'>): Server {
-    const d: Server = {
-        name: defaults.name,
-        url: defaults.url,
-        headers: [],
-        id: Math.random().toString(36).substring(2, 8),
-    }
-
-    return Object.assign(d, defaults);
-}
-
-export function buildOAuth(defaults: OAuth): OAuth {
-    const d: OAuth = {
-        clientId: defaults.clientId,
-        realm: defaults.realm,
-        flowType: 'direct',
-    }
-
-    return Object.assign(d, defaults);
-}
-
-
 // Helper to decode JWT expiration without bringing in a heavy library
 function isTokenExpired(tokenData: TokenStorage | null): boolean {
     if (!tokenData || !tokenData.accessToken) return true;

@@ -1,6 +1,7 @@
 import {ConfigExport, GraphiqlTab, Indexable, Settings, State} from "./types.ts";
 import {STORE_SERVERS} from "./store.ts";
-import {buildServer} from "./auth-token-manager.ts";
+
+import {buildServer} from "./server.ts";
 
 
 export function isObject(item: any) {
