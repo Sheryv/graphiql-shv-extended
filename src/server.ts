@@ -28,6 +28,7 @@ export interface Server extends Item {
     headers?: Record<string, string>[],
     oauth?: OAuth,
     id: string,
+    lastEditTimestamp?: number,
 
     transport?: Transport,
 }
@@ -38,6 +39,7 @@ export function buildServer(defaults: Omit<Server, 'id'>): Server {
         url: defaults.url,
         headers: [],
         id: Math.random().toString(36).substring(2, 8),
+        lastEditTimestamp: Date.now(),
     }
 
     return Object.assign(d, defaults);

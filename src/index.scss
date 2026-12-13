@@ -293,6 +293,24 @@ body {
   order: 10;
 }
 
+.graphiql-container .graphiql-session-header {
+  min-height: var(--session-header-height);
+  height: unset !important;
+
+  .graphiql-tabs {
+    flex-wrap: wrap;
+  }
+
+  .graphiql-tab {
+    border-bottom: 1px solid oklch(var(--border-default));
+    min-height: var(--tab-strip-height);
+  }
+
+  .graphiql-tab.graphiql-tab-active {
+    margin-top: 0 !important;
+  }
+}
+
 :root {
   --bs-body-font-size: var(--font-size-body) !important;
 }

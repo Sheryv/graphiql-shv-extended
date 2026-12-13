@@ -111,7 +111,7 @@ export class ArrayStore<A extends Item | Indexable> extends Store<Array<A>> {
 
 
 const initial = [
-    buildServer({name: 'Local', url: 'https://graphql.earthdata.nasa.gov/api'}),
+    buildServer({name: 'Local', url: 'http://localhost:8081/graphql'}),
 ]
 
 export const STORE_SERVERS = new ArrayStore<Server>('graphiql-extended:server_list', initial)

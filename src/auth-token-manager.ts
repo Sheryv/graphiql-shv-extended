@@ -4,12 +4,13 @@ interface TokenStorage {
     accessToken: string;
     refreshToken?: string;
     expiresAt: number; // Timestamp in ms
+    createdAt: number; // unix timestamp
 }
 
 
 // Helper to decode JWT expiration without bringing in a heavy library
-function isTokenExpired(tokenData: TokenStorage | null): boolean {
-    if (!tokenData || !tokenData.accessToken) return true;
+function isTokenExpired(server:Server, tokenData: TokenStorage | null): boolean {
+    if (!tokenData || !tokenData.accessToken || (server.lastEditTimestamp ?? 0) > tokenData.createdAt) return true;
 
     const buffer = 15000;
 
@@ -56,14 +57,14 @@ export async function getValidToken(server: Server): Promise<TokenStorage | null
     let tokenData: TokenStorage | null = storedDataStr ? JSON.parse(storedDataStr) : null;
 
     // 1. Check if we already have a valid access token
-    if (tokenData && !isTokenExpired(tokenData)) {
+    if (tokenData && !isTokenExpired(server, tokenData)) {
         return tokenData;
     }
 
     const tokenUrl = buildTokenUrl(oauth, server.url);
 
     // 2. Try to refresh the token if we have a refresh token
-    if (tokenData?.refreshToken && isTokenExpired(tokenData)) {
+    if (tokenData?.refreshToken && isTokenExpired(server, tokenData)) {
         try {
             const body = new URLSearchParams({
                 client_id: oauth.clientId,
@@ -83,7 +84,8 @@ export async function getValidToken(server: Server): Promise<TokenStorage | null
                 const updatedData: TokenStorage = {
                     accessToken: data.access_token,
                     refreshToken: data.refresh_token || tokenData.refreshToken,
-                    expiresAt: Date.now() + (data.expires_in * 1000)
+                    expiresAt: Date.now() + (data.expires_in * 1000),
+                    createdAt: Date.now()
                 };
                 localStorage.setItem(storageKey, JSON.stringify(updatedData));
                 return updatedData;
@@ -137,7 +139,8 @@ export async function getValidToken(server: Server): Promise<TokenStorage | null
         const newData: TokenStorage = {
             accessToken: data.access_token,
             refreshToken: data.refresh_token,
-            expiresAt: Date.now() + (data.expires_in * 1000)
+            expiresAt: Date.now() + (data.expires_in * 1000),
+            createdAt: Date.now()
         };
         localStorage.setItem(storageKey, JSON.stringify(newData));
         localStorage.removeItem(wasRedirectedToOidcKey);
@@ -174,7 +177,8 @@ export async function getValidToken(server: Server): Promise<TokenStorage | null
             const newData: TokenStorage = {
                 accessToken: data.access_token,
                 refreshToken: data.refresh_token,
-                expiresAt: Date.now() + (data.expires_in * 1000)
+                expiresAt: Date.now() + (data.expires_in * 1000),
+                createdAt: Date.now()
             };
             localStorage.setItem(storageKey, JSON.stringify(newData));
             localStorage.removeItem(wasRedirectedToOidcKey);

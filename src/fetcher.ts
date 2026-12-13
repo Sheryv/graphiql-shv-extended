@@ -69,7 +69,7 @@ function extractServerData(): { url: string, headers: Record<string, string> } {
     return {url: s.url, headers: headers}
 }
 
-export default function createTransportWrapper(): Transport {
+export default function createTransportWrapper(server: Server): Transport {
     // const initServer = findCurrentServer();
     // const initHeaders: Record<string, string> = {};
     // for (let header of initServer.headers || []) {
@@ -77,14 +77,14 @@ export default function createTransportWrapper(): Transport {
     // }
 
     let {url, headers} = extractServerData()
-    let server: Server = findCurrentServer();
+    // let server: Server = findCurrentServer();
 
-    STORE_SELECTED.subscribe(s => {
-        server = findCurrentServer()
-        let e = extractServerData()
-        url = e.url
-        headers = e.headers
-    })
+    // STORE_SELECTED.subscribe(s => {
+    //     server = findCurrentServer()
+    //     let e = extractServerData()
+    //     url = e.url
+    //     headers = e.headers
+    // })
 
     let transport = createTransport({
         get url(): string {
@@ -96,12 +96,13 @@ export default function createTransportWrapper(): Transport {
     });
     // initServer.transport = transport;
 
-    console.log('Fetcher created', transport);
+    console.debug('Fetcher created', transport);
 
     return {
-        get url(): string {
-            return url
-        },
+        url: url,
+        // get url(): string {
+        //     return url
+        // },
         method: transport.method,
         supportedMethods: transport.supportedMethods,
         methodOverride: transport.methodOverride,

@@ -2,21 +2,15 @@ import {GraphiQL} from 'graphiql';
 import 'graphiql/style.css';
 import {HISTORY_PLUGIN} from '@graphiql/plugin-history';
 import '@graphiql/plugin-history/style.css';
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {collectionsPlugin} from '@graphiql/plugin-collections';
 import {QUERY_BUILDER_PLUGIN} from '@graphiql/plugin-query-builder';
-import createFetcher from "../fetcher.ts";
-import ImportConfig from "./ImportConfig.tsx";
-import {GraphiQLPlugin, ToolbarButton} from "@graphiql/react";
-import {exportConfig} from "../tools.ts";
+import createTransportWrapper from "../fetcher.ts";
+import {GraphiQLPlugin} from "@graphiql/react";
 import {TabManagerPlugin} from "./TabManagerPlugin.tsx";
 import {Footer} from "./Footer.tsx";
-import {Topbar} from "./Topbar.tsx";
-import createTransportWrapper from "../fetcher.ts";
-import {createTransport, Fetcher} from "@graphiql/toolkit";
-import ReactDOM from "react-dom";
 import TopbarPortal from "./TopbarPortal.tsx";
-import {STORE_SELECTED} from "../store.ts";
+import {findCurrentServer, STORE_SELECTED, STORE_SERVERS} from "../store.ts";
 import {Transport} from "@graphiql/toolkit/src/create-transport/types.ts";
 
 const tabManagerPlugin: GraphiQLPlugin = {
@@ -28,14 +22,32 @@ const tabManagerPlugin: GraphiQLPlugin = {
 const collections = collectionsPlugin()
 
 function App() {
-    const fetcher = createTransportWrapper();
+    let lastServer = useRef(findCurrentServer())
+    const [fetcher, setFetcher] = useState<Transport>(() => createTransportWrapper(lastServer.current));
 
-    console.debug("Building App.tsx");
+    useEffect(() => {
+        function updateFetcher() {
+            const current = findCurrentServer()
+            if (current.id != lastServer.current.id || (current.lastEditTimestamp ?? 0) > (lastServer.current.lastEditTimestamp ?? 0)) {
+                setFetcher(createTransportWrapper(current))
+                lastServer.current = current;
+            }
+        }
+
+        const subscriptions = [STORE_SELECTED.subscribe(updateFetcher), STORE_SERVERS.subscribe(updateFetcher)];
+        return () => {
+            subscriptions.forEach(s => s());
+        }
+
+    }, []);
+
+
+    console.debug("Building App.tsx", fetcher?.url);
     return (
         <div className="wrapper">
             <GraphiQL
                 transport={fetcher}
-                plugins={[QUERY_BUILDER_PLUGIN, collections, HISTORY_PLUGIN, tabManagerPlugin]}
+                plugins={[QUERY_BUILDER_PLUGIN, collections, HISTORY_PLUGIN]}
             >
                 {/* GraphiQL 6 Toolbar Slot via children configuration */}
                 {/*<GraphiQL.Toolbar>*/}
@@ -62,7 +74,7 @@ function App() {
                     <Footer/>
                 </GraphiQL.Footer>
             </GraphiQL>
-            <TopbarPortal />
+            <TopbarPortal/>
         </div>
     );
 }
